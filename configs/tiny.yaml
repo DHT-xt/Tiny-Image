@@ -1,0 +1,47 @@
+# Tiny MMDiT for fast iteration (~35M params). 256px images -> 32x32x4 SD-VAE latents.
+data:
+  dir: data/pokemon
+  text_len: 77        # CLIP is causal, so truncating to the first k tokens is exact. Shorter = faster.
+  text_on_gpu: auto   # auto | true | false (false -> memmap + pinned + prefetch thread)
+  hflip: true
+
+model:
+  in_ch: 4
+  latent_size: 32
+  patch: 2            # -> 16x16 = 256 image tokens
+  dim: 384
+  depth: 8
+  heads: 6            # head_dim 64
+  text_dim: 768
+  checkpointing: false
+
+train:
+  batch_size: 64
+  lr: 3.0e-4
+  wd: 0.0
+  steps: 20000
+  warmup: 500
+  schedule: constant
+  grad_clip: 1.0
+  cfg_dropout: 0.1
+  ema: 0.999
+  seed: 0
+  log_every: 50
+  save_every: 2000
+  sample_every: 2000
+  n_samples: 12
+  out: checkpoints/tiny
+
+opt:
+  tf32: true
+  amp: bf16           # none | bf16 | fp16
+  sdpa: auto          # auto | math | efficient | flash | cudnn | triton
+  optimizer: fused    # fused | foreach | loop
+  zero_grad_set_to_none: true
+  compile: false      # false | default | max-autotune | reduce-overhead
+  backend: torch      # torch | triton | cuda  (norm / modulate / rope / gelu / residual kernels)
+
+sample:
+  steps: 40
+  cfg_scale: 4.0
+  shift: 1.0

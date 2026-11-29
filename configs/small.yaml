@@ -1,0 +1,47 @@
+# ~100M-param MMDiT. Same layout as tiny.yaml, bigger trunk.
+data:
+  dir: data/pokemon
+  text_len: 77
+  text_on_gpu: auto
+  hflip: true
+
+model:
+  in_ch: 4
+  latent_size: 32
+  patch: 2
+  dim: 512
+  depth: 12
+  heads: 8
+  text_dim: 768
+  checkpointing: false
+
+train:
+  batch_size: 48
+  lr: 2.0e-4
+  wd: 0.0
+  steps: 50000
+  warmup: 1000
+  schedule: constant
+  grad_clip: 1.0
+  cfg_dropout: 0.1
+  ema: 0.9995
+  seed: 0
+  log_every: 50
+  save_every: 5000
+  sample_every: 5000
+  n_samples: 12
+  out: checkpoints/small
+
+opt:
+  tf32: true
+  amp: bf16
+  sdpa: auto
+  optimizer: fused
+  zero_grad_set_to_none: true
+  compile: false
+  backend: torch
+
+sample:
+  steps: 40
+  cfg_scale: 4.0
+  shift: 1.0

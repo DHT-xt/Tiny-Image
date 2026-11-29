@@ -1,0 +1,40 @@
+[project]
+name = "tinyimg"
+version = "0.1.0"
+description = "Tiny MMDiT text-to-image model as a CUDA training-optimization lab"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.7",
+    "torchvision",
+    "triton-windows; sys_platform == 'win32'",
+    "triton; sys_platform == 'linux'",
+    "diffusers",
+    "transformers",
+    "datasets",
+    "safetensors",
+    "pyyaml",
+    "tqdm",
+    "pillow",
+    "numpy",
+    "pytest",
+    "ninja",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tinyimg*", "kernels*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
